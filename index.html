@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Peciolar – Vid</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Code+Pro:wght@300;400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --parchment: #f5f0e8;
+    --cream: #faf7f2;
+    --vine: #2d5a1b;
+    --vine-light: #4a8c2e;
+    --vine-pale: #d4e8c9;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --amber: #c17f2a;
+    --red-warn: #8b1a1a;
+    --red-warn-pale: #f9e8e8;
+    --border: #c8b89a;
+    --shadow: rgba(26,18,9,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 10%, rgba(45,90,27,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(184,134,11,0.05) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  header {
+    background: var(--vine);
+    color: var(--parchment);
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 40px,
+      rgba(255,255,255,0.02) 40px, rgba(255,255,255,0.02) 80px
+    );
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .leaf-icon {
+    font-size: 3rem;
+    opacity: 0.9;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+  }
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  header p {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.72rem;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-top: 0.4rem;
+  }
+
+  /* STEPPER */
+  .stepper {
+    background: var(--vine);
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .stepper-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    padding: 0 2rem;
+  }
+  .step-btn {
+    flex: 1;
+    padding: 1rem 0.5rem;
+    background: none;
+    border: none;
+    color: rgba(245,240,232,0.5);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .step-btn.active { color: var(--gold-light); }
+  .step-btn.done { color: rgba(245,240,232,0.75); }
+  .step-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold-light);
+    border-radius: 2px 2px 0 0;
+  }
+  .step-num {
+    width: 1.6rem; height: 1.6rem;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 600;
+    margin-bottom: 0.1rem;
+  }
+  .step-btn.done .step-num {
+    background: rgba(245,240,232,0.75);
+    color: var(--vine);
+    border-color: transparent;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* PANELS */
+  .panel { display: none; animation: fadeIn 0.35s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION CARD */
+  .card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--vine);
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .card-title span.ico { font-size: 1.1rem; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; }
+  @media(max-width:700px) {
+    .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+  @media(max-width:480px) {
+    .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* FIELDS */
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .field input, .field select {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.5rem 0.7rem;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.88rem;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--vine-light);
+    box-shadow: 0 0 0 3px rgba(74,140,46,0.12);
+  }
+  .field .unit {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.65rem;
+    color: #999;
+  }
+
+  /* STATUS BADGE on input */
+  .field-status {
+    font-size: 0.65rem;
+    font-family: 'Source Code Pro', monospace;
+    padding: 0.15rem 0.5rem;
+    border-radius: 20px;
+    display: inline-block;
+    margin-top: 0.15rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .status-def { background:#f9e8e8; color:var(--red-warn); }
+  .status-opt { background:#d4e8c9; color:var(--vine); }
+  .status-high { background:#fff3cd; color:#856404; }
+  .status-tox { background:#ffdcdc; color:#6b0000; }
+  .status-na { background:#f0f0f0; color:#888; }
+
+  /* VISUAL OBSERVATIONS */
+  .obs-group { margin-bottom: 1.2rem; }
+  .obs-group-title {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+  .obs-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .obs-check {
+    display: flex; align-items: center; gap: 0.45rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.45rem 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    font-size: 0.82rem;
+  }
+  .obs-check:hover { border-color: var(--vine-light); background: #f0f8ea; }
+  .obs-check input[type=checkbox] { accent-color: var(--vine); width:14px; height:14px; }
+  .obs-check.checked { background: var(--vine-pale); border-color: var(--vine-light); }
+
+  /* RADIO GROUP for phenological stage */
+  .radio-group { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 0.4rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.15s;
+  }
+  .radio-opt:hover { border-color: var(--vine-light); }
+  .radio-opt input { accent-color: var(--vine); }
+  .radio-opt.selected { background: var(--vine-pale); border-color: var(--vine); font-weight: 600; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.75rem 1.8rem;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--vine);
+    color: var(--parchment);
+    box-shadow: 0 2px 8px rgba(45,90,27,0.3);
+  }
+  .btn-primary:hover { background: var(--vine-light); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(45,90,27,0.35); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--vine);
+    border: 1.5px solid var(--vine);
+  }
+  .btn-secondary:hover { background: var(--vine-pale); }
+  .btn-gold {
+    background: var(--gold);
+    color: white;
+    box-shadow: 0 2px 8px rgba(184,134,11,0.3);
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* DIAGNOSIS OUTPUT */
+  .diag-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .diag-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 4px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .verdict-normal { background: #d4e8c9; color: var(--vine); border: 2px solid var(--vine-light); }
+  .verdict-def { background: #fff3cd; color: #6b4f00; border: 2px solid #d4a017; }
+  .verdict-tox { background: #ffdcdc; color: var(--red-warn); border: 2px solid #c0392b; }
+  .verdict-mixed { background: #e8d4f0; color: #4a1a6b; border: 2px solid #8b5cc7; }
+  .verdict-sal { background: #ffe5d0; color: #7a2e00; border: 2px solid #c0500c; }
+
+  .diag-block {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--vine);
+    border-radius: 4px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+  }
+  .diag-block.warn { border-left-color: var(--amber); }
+  .diag-block.danger { border-left-color: var(--red-warn); }
+  .diag-block.info { border-left-color: #5b8ac7; }
+  .diag-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .diag-block p, .diag-block li {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #3a2e1a;
+  }
+  .diag-block ul { padding-left: 1.2rem; }
+  .diag-block li { margin-bottom: 0.3rem; }
+
+  .ratio-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    font-family: 'Source Code Pro', monospace;
+    margin-top: 0.8rem;
+  }
+  .ratio-table th {
+    background: var(--vine);
+    color: var(--parchment);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+  }
+  .ratio-table td {
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .ratio-table tr:nth-child(even) td { background: #faf7f2; }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .badge-ok { background: #d4e8c9; color: var(--vine); }
+  .badge-warn { background: #fff3cd; color: #856404; }
+  .badge-danger { background: #ffdcdc; color: var(--red-warn); }
+
+  .rec-item {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .rec-item:last-child { border-bottom: none; }
+  .rec-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .sum-tile {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+  }
+  .sum-tile .name {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #999;
+    margin-bottom: 0.2rem;
+  }
+  .sum-tile .val {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sum-tile.t-def { border-color: #e8a0a0; background: #fff5f5; }
+  .sum-tile.t-opt { border-color: #7fb87f; background: #f0f9f0; }
+  .sum-tile.t-high { border-color: #d4a017; background: #fffbf0; }
+  .sum-tile.t-tox { border-color: var(--red-warn); background: #ffe8e8; }
+  .sum-tile.t-na { opacity: 0.5; }
+
+  .ash-section {
+    background: #f5f9f2;
+    border: 1px dashed var(--vine-light);
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+  }
+  .ash-section h4 {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--vine);
+    margin-bottom: 0.5rem;
+  }
+
+  .progress-bar-wrap {
+    background: #e0ddd6;
+    border-radius: 20px;
+    height: 8px;
+    overflow: hidden;
+    margin: 0.3rem 0;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #aaa;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  @media print {
+    .stepper, .nav-bar, header .header-inner p, .step-btn { display: none; }
+    .panel { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="leaf-icon">🍃</div>
+    <div>
+      <h1>Diagnóstico Nutricional Peciolar</h1>
+      <p>Viticultura · Análisis integrado de pecíolos en vid · Basado en estándares UC / CSIRO / AWRI</p>
+    </div>
+  </div>
+</header>
+
+<nav class="stepper">
+  <div class="stepper-inner">
+    <button class="step-btn active" onclick="goStep(0)">
+      <div class="step-num">1</div>
+      Etapa & Cenizas
+    </button>
+    <button class="step-btn" onclick="goStep(1)">
+      <div class="step-num">2</div>
+      Macronutrientes
+    </button>
+    <button class="step-btn" onclick="goStep(2)">
+      <div class="step-num">3</div>
+      Micronutrientes
+    </button>
+    <button class="step-btn" onclick="goStep(3)">
+      <div class="step-num">4</div>
+      Iones Salinos
+    </button>
+    <button class="step-btn" onclick="goStep(4)">
+      <div class="step-num">5</div>
+      Síntomas Visuales
+    </button>
+    <button class="step-btn" onclick="goStep(5)">
+      <div class="step-num">6</div>
+      Diagnóstico
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<!-- PANEL 0: Etapa & Cenizas -->
+<div class="panel active" id="panel-0">
+  <div class="card">
+    <div class="card-title"><span class="ico">📅</span> Estadio Fenológico</div>
+    <div class="radio-group" id="stage-group">
+      <label class="radio-opt" onclick="selectStage(this,'floracion')">
+        <input type="radio" name="stage" value="floracion"> Plena Floración
+      </label>
+      <label class="radio-opt" onclick="selectStage(this,'envero')">
+        <input type="radio" name="stage" value="envero"> Envero
+      </label>
+    </div>
+    <p style="font-size:0.8rem;color:#888;margin-top:0.8rem;font-style:italic;">Los valores de referencia cambian según el estadio. Seleccioná antes de ingresar datos.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🔬</span> Cenizas & Datos Generales</div>
+    <div class="grid-3">
+      <div class="field">
+        <label>% Cenizas <span class="unit">(materia seca)</span></label>
+        <input type="number" step="0.01" id="ash" placeholder="ej. 8.5" oninput="evalAsh()">
+        <div id="ash-status" class="field-status status-na">—</div>
+      </div>
+      <div class="field">
+        <label>Muestra / Lote</label>
+        <input type="text" id="sample-name" placeholder="ej. Malbec – Parcela Norte">
+      </div>
+      <div class="field">
+        <label>Fecha de Muestreo</label>
+        <input type="date" id="sample-date">
+      </div>
+    </div>
+    <div class="ash-section" id="ash-guide">
+      <h4>⚖️ Guía de interpretación de cenizas</h4>
+      <p style="font-size:0.82rem;color:#3a5a2e;line-height:1.6;">
+        <strong>Bajas (&lt;6%):</strong> Posible déficit mineral total. Verificar con iones.<br>
+        <strong>Normales (6–12%):</strong> Contenido inorgánico adecuado. Evaluar desbalances.<br>
+        <strong>Altas (&gt;12%):</strong> Probable acumulación iónica / estrés salino. Verificar Na⁺ y Cl⁻.
+      </p>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <span></span>
+    <button class="btn btn-primary" onclick="goStep(1)">Siguiente: Macronutrientes →</button>
+  </div>
+</div>
+
+<!-- PANEL 1: Macronutrientes -->
+<div class="panel" id="panel-1">
+  <div class="card">
+    <div class="card-title"><span class="ico">🧪</span> Macronutrientes Primarios <small style="font-size:0.7rem;font-weight:normal;margin-left:0.5rem;color:#888;">(en % materia seca)</small></div>
+    <div class="grid-4" id="macro-fields-1">
+      <!-- N, P, K, Ca, Mg, S -->
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn btn-secondary" onclick="goStep(0)">← Anterior</button>
+    <button class="btn btn-primary" onclick="goStep(2)">Siguiente: Micronutrientes →</button>
+  </div>
+</div>
+
+<!-- PANEL 2: Micronutrientes -->
+<div class="panel" id="panel-2">
+  <div class="card">
+    <div class="card-title"><span class="ico">⚗️</span> Micronutrientes <small style="font-size:0.7rem;font-weight:normal;margin-left:0.5rem;color:#888;">(en ppm materia seca)</small></div>
+    <div class="grid-4" id="micro-fields">
+      <!-- Fe, Mn, B, Zn, Cu -->
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn btn-secondary" onclick="goStep(1)">← Anterior</button>
+    <button class="btn btn-primary" onclick="goStep(3)">Siguiente: Iones Salinos →</button>
+  </div>
+</div>
+
+<!-- PANEL 3: Iones Salinos -->
+<div class="panel" id="panel-3">
+  <div class="card">
+    <div class="card-title"><span class="ico">🧂</span> Iones Salinos & Aniones <small style="font-size:0.7rem;font-weight:normal;margin-left:0.5rem;color:#888;">(% materia seca)</small></div>
+    <div class="grid-4" id="ionic-fields">
+    </div>
+    <div style="margin-top:1.2rem;padding:0.8rem 1rem;background:#fff9ee;border:1px dashed var(--gold);border-radius:3px;font-size:0.8rem;line-height:1.65;color:#5a4010;">
+      <strong>📌 Balance iónico:</strong> La suma de cationes (meq/kg) debe aproximarse a la suma de aniones. 
+      Un desbalance importante puede indicar iones no medidos o error analítico. 
+      Cenizas altas con Na⁺+Cl⁻ elevados = estrés salino confirmado.
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="btn btn-secondary" onclick="goStep(2)">← Anterior</button>
+    <button class="btn btn-primary" onclick="goStep(4)">Siguiente: Síntomas Visuales →</button>
+  </div>
+</div>
+
+<!-- PANEL 4: Observación Visual -->
+<div class="panel" id="panel-4">
+  <div class="card">
+    <div class="card-title"><span class="ico">👁️</span> Observaciones Visuales en el Viñedo</div>
+    <p style="font-size:0.82rem;color:#666;margin-bottom:1.2rem;">Seleccioná todos los síntomas observados. Cada síntoma aporta al diagnóstico integrado.</p>
+
+    <div class="obs-group">
+      <div class="obs-group-title">🍃 Síntomas foliares</div>
+      <div class="obs-grid">
+        <label class="obs-check"><input type="checkbox" value="clorosis_intervenal" onchange="toggleCheck(this)"> Clorosis intervenal</label>
+        <label class="obs-check"><input type="checkbox" value="clorosis_marginal" onchange="toggleCheck(this)"> Clorosis marginal</label>
+        <label class="obs-check"><input type="checkbox" value="necrosis_marginal" onchange="toggleCheck(this)"> Necrosis marginal</label>
+        <label class="obs-check"><input type="checkbox" value="hoja_pequeña" onchange="toggleCheck(this)"> Hojas pequeñas / raquíticas</label>
+        <label class="obs-check"><input type="checkbox" value="hoja_amarilla_basal" onchange="toggleCheck(this)"> Amarillamiento hojas basales</label>
+        <label class="obs-check"><input type="checkbox" value="enrojecimiento_foliar" onchange="toggleCheck(this)"> Enrojecimiento/antocianinas</label>
+        <label class="obs-check"><input type="checkbox" value="quemadura_punta" onchange="toggleCheck(this)"> Quemaduras en puntas</label>
+        <label class="obs-check"><input type="checkbox" value="hoja_grande_oscura" onchange="toggleCheck(this)"> Hojas grandes/verde oscuro</label>
+      </div>
+    </div>
+
+    <div class="obs-group">
+      <div class="obs-group-title">🌿 Síntomas del brote y tallo</div>
+      <div class="obs-grid">
+        <label class="obs-check"><input type="checkbox" value="palo_negro" onchange="toggleCheck(this)"> Palo negro / desecamiento raquis</label>
+        <label class="obs-check"><input type="checkbox" value="vigor_reducido" onchange="toggleCheck(this)"> Vigor reducido</label>
+        <label class="obs-check"><input type="checkbox" value="vigor_excesivo" onchange="toggleCheck(this)"> Vigor excesivo</label>
+        <label class="obs-check"><input type="checkbox" value="entrenudos_cortos" onchange="toggleCheck(this)"> Entrenudos cortos</label>
+        <label class="obs-check"><input type="checkbox" value="necrosis_yemas" onchange="toggleCheck(this)"> Necrosis en yemas</label>
+      </div>
+    </div>
+
+    <div class="obs-group">
+      <div class="obs-group-title">🍇 Síntomas del racimo</div>
+      <div class="obs-grid">
+        <label class="obs-check"><input type="checkbox" value="corrimiento" onchange="toggleCheck(this)"> Corrimiento (coulure)</label>
+        <label class="obs-check"><input type="checkbox" value="millerandage" onchange="toggleCheck(this)"> Millerandage (granos mixtos)</label>
+        <label class="obs-check"><input type="checkbox" value="baya_pequeña" onchange="toggleCheck(this)"> Bayas pequeñas</label>
+        <label class="obs-check"><input type="checkbox" value="racimo_irregular" onchange="toggleCheck(this)"> Racimo irregular/escaso</label>
+      </div>
+    </div>
+
+    <div class="obs-group">
+      <div class="obs-group-title">🌍 Contexto de suelo y agua</div>
+      <div class="obs-grid">
+        <label class="obs-check"><input type="checkbox" value="suelo_calcareo" onchange="toggleCheck(this)"> Suelo calcáreo / pH alto</label>
+        <label class="obs-check"><input type="checkbox" value="suelo_acido" onchange="toggleCheck(this)"> Suelo ácido pH &lt;5.5</label>
+        <label class="obs-check"><input type="checkbox" value="riego_salino" onchange="toggleCheck(this)"> Agua de riego salina</label>
+        <label class="obs-check"><input type="checkbox" value="estres_hidrico" onchange="toggleCheck(this)"> Estrés hídrico prolongado</label>
+        <label class="obs-check"><input type="checkbox" value="fertilizacion_excesiva" onchange="toggleCheck(this)"> Fertilización excesiva reciente</label>
+        <label class="obs-check"><input type="checkbox" value="aplicacion_foliar" onchange="toggleCheck(this)"> Aplicación foliar previa al muestreo</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn btn-secondary" onclick="goStep(3)">← Anterior</button>
+    <button class="btn btn-gold" onclick="runDiagnosis()">🔬 Generar Diagnóstico →</button>
+  </div>
+</div>
+
+<!-- PANEL 5: Diagnóstico -->
+<div class="panel" id="panel-5">
+  <div id="diagnosis-output"></div>
+  <div class="nav-bar">
+    <button class="btn btn-secondary" onclick="goStep(4)">← Volver a Síntomas</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Exportar PDF</button>
+  </div>
+</div>
+
+</main>
+
+<footer>Basado en estándares: UC Cooperative Extension (Christensen) · CSIRO (Robinson) · AWRI · Sallato (2021) · Negrão et al. (2017)</footer>
+
+<script>
+// ============================================================
+// DATA STRUCTURES
+// ============================================================
+
+const refs = {
+  floracion: {
+    N:  { def: 1.00, optLow: 1.20, optHigh: 2.20, tox: 2.50, unit:'%' },
+    P:  { def: 0.12, optLow: 0.15, optHigh: 0.40, tox: 0.50, unit:'%' },
+    K:  { def: 1.00, optLow: 1.50, optHigh: 2.50, tox: 3.00, unit:'%' },
+    Ca: { def: 1.00, optLow: 1.20, optHigh: 2.50, tox: 3.00, unit:'%' },
+    Mg: { def: 0.20, optLow: 0.30, optHigh: 0.50, tox: 0.70, unit:'%' },
+    S:  { def: 0.10, optLow: 0.15, optHigh: 0.40, tox: 0.50, unit:'%' },
+    Fe: { def: 30,   optLow: 50,   optHigh: 150,  tox: 250,  unit:'ppm' },
+    Mn: { def: 25,   optLow: 30,   optHigh: 200,  tox: 500,  unit:'ppm' },
+    B:  { def: 25,   optLow: 30,   optHigh: 80,   tox: 100,  unit:'ppm' },
+    Zn: { def: 15,   optLow: 25,   optHigh: 50,   tox: 80,   unit:'ppm' },
+    Cu: { def: 3,    optLow: 5,    optHigh: 15,   tox: 50,   unit:'ppm' },
+    Cl: { def: null, optLow: 0,    optHigh: 1.0,  tox: 1.5,  unit:'%' },
+    Na: { def: null, optLow: 0,    optHigh: 0.50, tox: 1.00, unit:'%' },
+  },
+  envero: {
+    N:  { def: 0.70, optLow: 0.80, optHigh: 1.20, tox: 1.50, unit:'%' },
+    P:  { def: 0.12, optLow: 0.15, optHigh: 0.30, tox: 0.50, unit:'%' },
+    K:  { def: 1.00, optLow: 1.20, optHigh: 3.20, tox: 4.00, unit:'%' },
+    Ca: { def: 1.00, optLow: 1.20, optHigh: 2.50, tox: 3.00, unit:'%' },
+    Mg: { def: 0.25, optLow: 0.30, optHigh: 0.80, tox: 1.00, unit:'%' },
+    S:  { def: 0.10, optLow: 0.15, optHigh: 0.30, tox: 0.40, unit:'%' },
+    Fe: { def: 30,   optLow: 31,   optHigh: 100,  tox: 200,  unit:'ppm' },
+    Mn: { def: 25,   optLow: 30,   optHigh: 150,  tox: 500,  unit:'ppm' },
+    B:  { def: 25,   optLow: 30,   optHigh: 60,   tox: 100,  unit:'ppm' },
+    Zn: { def: 15,   optLow: 25,   optHigh: 50,   tox: 80,   unit:'ppm' },
+    Cu: { def: 3,    optLow: 5,    optHigh: 15,   tox: 50,   unit:'ppm' },
+    Cl: { def: null, optLow: 0,    optHigh: 1.0,  tox: 1.5,  unit:'%' },
+    Na: { def: null, optLow: 0,    optHigh: 0.50, tox: 1.00, unit:'%' },
+  }
+};
+
+const macroElements = ['N','P','K','Ca','Mg','S'];
+const microElements = ['Fe','Mn','B','Zn','Cu'];
+const ionicElements = ['Na','Cl'];
+let currentStage = 'floracion';
+let currentStep = 0;
+
+// ============================================================
+// INIT – build fields dynamically
+// ============================================================
+function buildFields() {
+  // Save current values before rebuilding
+  const saved = {};
+  [...macroElements, ...microElements, ...ionicElements].forEach(el => {
+    const inp = document.getElementById('val-'+el);
+    if(inp) saved[el] = inp.value;
+  });
+
+  buildGroup('macro-fields-1', macroElements);
+  buildGroup('micro-fields', microElements);
+  buildGroup('ionic-fields', ionicElements);
+
+  // Restore saved values and re-evaluate status
+  Object.keys(saved).forEach(el => {
+    const inp = document.getElementById('val-'+el);
+    if(inp && saved[el] !== '') {
+      inp.value = saved[el];
+      evalField(el);
+    }
+  });
+}
+
+function buildGroup(containerId, elements) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  elements.forEach(el => {
+    const ref = refs[currentStage][el];
+    c.innerHTML += `
+      <div class="field" id="field-${el}">
+        <label>${el} <span class="unit">(${ref.unit})</span></label>
+        <input type="number" step="${ref.unit==='ppm'?'1':'0.01'}" id="val-${el}"
+          placeholder="${ref.optLow} – ${ref.optHigh}"
+          oninput="evalField('${el}')">
+        <div id="status-${el}" class="field-status status-na">—</div>
+      </div>`;
+  });
+}
+
+// ============================================================
+// STAGE SELECTION
+// ============================================================
+function selectStage(el, val) {
+  document.querySelectorAll('.radio-opt').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+  currentStage = val;
+  buildFields();
+}
+
+// ============================================================
+// STEPPER
+// ============================================================
+function goStep(n) {
+  document.querySelectorAll('.panel').forEach((p,i) => {
+    p.classList.toggle('active', i===n);
+  });
+  document.querySelectorAll('.step-btn').forEach((b,i) => {
+    b.classList.remove('active','done');
+    if(i===n) b.classList.add('active');
+    else if(i<n) b.classList.add('done');
+  });
+  currentStep = n;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============================================================
+// FIELD EVALUATION
+// ============================================================
+function getStatus(el, val) {
+  const ref = refs[currentStage][el];
+  if(val==='' || isNaN(val)) return {cls:'status-na', lbl:'—'};
+  val = parseFloat(val);
+  if(ref.def !== null && val < ref.def) return {cls:'status-def', lbl:'⬇ Deficiente'};
+  if(val < ref.optLow) return {cls:'status-def', lbl:'⬇ Bajo'};
+  if(val <= ref.optHigh) return {cls:'status-opt', lbl:'✓ Óptimo'};
+  if(val < ref.tox) return {cls:'status-high', lbl:'⬆ Alto'};
+  return {cls:'status-tox', lbl:'⚠ Tóxico/Exceso'};
+}
+
+function evalField(el) {
+  const inp = document.getElementById('val-'+el);
+  const st = document.getElementById('status-'+el);
+  if(!inp||!st) return;
+  const s = getStatus(el, inp.value);
+  st.className = 'field-status '+s.cls;
+  st.textContent = s.lbl;
+}
+
+function evalAsh() {
+  const v = parseFloat(document.getElementById('ash').value);
+  const st = document.getElementById('ash-status');
+  if(isNaN(v)) { st.className='field-status status-na'; st.textContent='—'; return; }
+  if(v<6) { st.className='field-status status-def'; st.textContent='⬇ Bajas – posible déficit'; }
+  else if(v<=12) { st.className='field-status status-opt'; st.textContent='✓ Rango normal'; }
+  else { st.className='field-status status-tox'; st.textContent='⬆ Altas – revisar iones'; }
+}
+
+function toggleCheck(cb) {
+  cb.parentElement.classList.toggle('checked', cb.checked);
+}
+
+// ============================================================
+// DIAGNOSIS ENGINE
+// ============================================================
+function getVal(id) {
+  const el = document.getElementById('val-'+id);
+  if(!el || el.value==='' || isNaN(el.value)) return null;
+  return parseFloat(el.value);
+}
+
+function getChecked() {
+  return Array.from(document.querySelectorAll('.obs-check input[type=checkbox]:checked')).map(c=>c.value);
+}
+
+function runDiagnosis() {
+  goStep(5);
+
+  const stage = currentStage;
+  const ash = parseFloat(document.getElementById('ash').value) || null;
+  const sample = document.getElementById('sample-name').value || 'Sin nombre';
+  const date = document.getElementById('sample-date').value || '—';
+  const obs = getChecked();
+
+  // Gather all values
+  const vals = {};
+  [...macroElements, ...microElements, ...ionicElements].forEach(el => {
+    vals[el] = getVal(el);
+  });
+
+  // Classify each
+  const statuses = {};
+  Object.keys(vals).forEach(el => {
+    if(vals[el]===null) { statuses[el]='na'; return; }
+    const s = getStatus(el, vals[el]);
+    if(s.cls==='status-def') statuses[el]='def';
+    else if(s.cls==='status-opt') statuses[el]='opt';
+    else if(s.cls==='status-high') statuses[el]='high';
+    else if(s.cls==='status-tox') statuses[el]='tox';
+    else statuses[el]='na';
+  });
+
+  // ==== KEY RATIOS ====
+  const ratios = [];
+  if(vals.K && vals.Mg) {
+    const r = vals.K/vals.Mg;
+    let badge='ok', note='Equilibrado';
+    if(r>10) { badge='danger'; note='⚠ Riesgo alto de def. Mg inducida (>10:1)'; }
+    else if(r>8) { badge='warn'; note='Atención: antagonismo K–Mg posible (>8:1)'; }
+    else if(r>=2) { badge='ok'; note='Óptimo (2:1 – 8:1)'; }
+    else { badge='warn'; note='Ratio muy bajo – revisar potasio'; }
+    ratios.push({name:'K / Mg', val:r.toFixed(2)+':1', badge, note, opt:'2:1 – 8:1'});
+  }
+  if(vals.N && vals.P) {
+    const r = vals.N/vals.P;
+    let badge='ok', note='Equilibrado';
+    if(r>15) { badge='danger'; note='⚠ Desequilibrio hacia vigor – riesgo de corrimiento'; }
+    else if(r>12) { badge='warn'; note='Algo elevado – atención en cuaje'; }
+    ratios.push({name:'N / P', val:r.toFixed(1), badge, note, opt:'< 15'});
+  }
+  if(vals.Fe && vals.Mn) {
+    const r = vals.Fe/vals.Mn;
+    let badge='ok', note='Equilibrado';
+    if(r<1) { badge='danger'; note='⚠ Exceso Mn – riesgo clorosis inducida por Fe'; }
+    else if(r>4) { badge='warn'; note='Fe predominante – posible bloqueo de Mn'; }
+    ratios.push({name:'Fe / Mn', val:r.toFixed(2), badge, note, opt:'1.5:1 – 2:1'});
+  }
+  if(vals.Na && vals.K) {
+    const r = vals.Na/vals.K;
+    let badge='ok', note='Normal';
+    if(r>0.5) { badge='danger'; note='⚠ Ratio Na/K alto – estrés salino funcional'; }
+    else if(r>0.3) { badge='warn'; note='Moderado – monitorear'; }
+    ratios.push({name:'Na / K', val:r.toFixed(3), badge, note, opt:'< 0.3'});
+  }
+  if(vals.Ca && vals.Mg) {
+    const r = vals.Ca/vals.Mg;
+    let badge='ok', note='Normal';
+    if(r>5) { badge='warn'; note='Competencia Ca–Mg elevada'; }
+    ratios.push({name:'Ca / Mg', val:r.toFixed(2), badge, note, opt:'< 5:1'});
+  }
+
+  // ==== OVERALL VERDICT ====
+  const defsCount = Object.values(statuses).filter(s=>s==='def').length;
+  const toxCount = Object.values(statuses).filter(s=>s==='tox'||s==='high').length;
+  const naEls = vals.Na, clEls = vals.Cl;
+  const salinStress = (naEls&&naEls>=0.5)||(clEls&&clEls>=1.0)||
+                       (obs.includes('riego_salino'));
+  const ashHigh = ash && ash>12;
+  const ashLow  = ash && ash<6;
+
+  let verdictClass, verdictIcon, verdictText;
+  if(salinStress || (ashHigh && ((naEls&&naEls>0.5)||(clEls&&clEls>1.0)))) {
+    verdictClass='verdict-sal'; verdictIcon='🧂'; verdictText='Estrés Salino / Toxicidad Iónica';
+  } else if(defsCount>=4 || (ashLow && defsCount>=2)) {
+    verdictClass='verdict-def'; verdictIcon='⬇'; verdictText='Deficiencia Nutricional Global';
+  } else if(toxCount>=3) {
+    verdictClass='verdict-tox'; verdictIcon='⚠️'; verdictText='Toxicidad / Exceso Nutricional';
+  } else if(defsCount>0 && toxCount>0) {
+    verdictClass='verdict-mixed'; verdictIcon='⚖️'; verdictText='Desbalance Nutricional Mixto';
+  } else if(defsCount>0) {
+    verdictClass='verdict-def'; verdictIcon='⬇'; verdictText='Deficiencias Específicas';
+  } else if(toxCount>0) {
+    verdictClass='verdict-tox'; verdictIcon='⬆'; verdictText='Excesos / Niveles Altos';
+  } else {
+    verdictClass='verdict-normal'; verdictIcon='✅'; verdictText='Nutrición Equilibrada';
+  }
+
+  // ==== DETAILED FINDINGS ====
+  const defEls = macroElements.concat(microElements).filter(e=>statuses[e]==='def');
+  const toxEls = macroElements.concat(microElements).filter(e=>statuses[e]==='tox'||statuses[e]==='high');
+
+  // ==== RECOMMENDATIONS ====
+  const recs = [];
+  if(salinStress) {
+    recs.push({ico:'🚫', txt:'Evaluar calidad del agua de riego (CE, RAS). Considerar lavado de suelo o cambio de fuente hídrica.'});
+    recs.push({ico:'🌿', txt:'Aplicar Ca foliar para competir con Na⁺. Evitar fertilizantes con Na o Cl.'});
+    if(vals.K && (statuses.K==='def'||statuses.K==='opt')) recs.push({ico:'⚗️', txt:'Reponer K⁺ (deprimido por antagonismo con Na⁺). Preferir sulfato de potasio.'});
+  }
+  if(defEls.includes('N')) recs.push({ico:'🌱', txt:'Deficiencia de N: Aplicar fertirrigación nitrogenada o urea foliar. Verificar pH de suelo para disponibilidad.'});
+  if(defEls.includes('K')) recs.push({ico:'🌱', txt:'Deficiencia de K: Aplicar sulfato o nitrato de potasio. Verificar antagonismo K–Mg–Na.'});
+  if(defEls.includes('Mg') || (ratios.find(r=>r.name==='K / Mg')?.badge==='danger')) recs.push({ico:'🌱', txt:'Deficiencia (o antagonismo) de Mg: Aplicar sulfato de Mg foliar o al suelo. Controlar relación K/Mg.'});
+  if(defEls.includes('Fe') || obs.includes('clorosis_intervenal')) recs.push({ico:'🌱', txt:'Posible clorosis férrica: Aplicar Fe quelato (EDDHA o EDTA) al suelo. En suelos calcáreos, preferir EDDHA.'});
+  if(defEls.includes('Zn') || obs.includes('baya_pequeña')) recs.push({ico:'🌱', txt:'Deficiencia de Zn: Aplicar sulfato de Zn foliar en brotación. Verificar pH y exceso de P.'});
+  if(defEls.includes('B') || obs.includes('corrimiento')) recs.push({ico:'🌱', txt:'Deficiencia de B: Aplicar borato sódico foliar en pre-floración. Clave para cuaje.'});
+  if(ratios.find(r=>r.name==='N / P')?.badge==='danger' && stage==='floracion') recs.push({ico:'⚠️', txt:'Ratio N/P elevado en floración: Reducir fertilización nitrogenada. Riesgo de corrimiento (Malbec, Garnacha).'});
+  if(obs.includes('aplicacion_foliar')) recs.push({ico:'🔎', txt:'Se registró aplicación foliar previa. Resultados de Cu y otros pueden estar sobreestimados. Considerar re-muestreo.'});
+  if(recs.length===0) recs.push({ico:'✅', txt:'Estado nutricional equilibrado. Mantener el programa de fertilización actual y continuar monitoreo estacional.'});
+
+  // ==== ASH COHERENCE ====
+  let ashBlock = '';
+  if(ash!==null) {
+    let ashCoherence = '';
+    if(ashHigh && salinStress) ashCoherence='<strong>Coherente:</strong> Cenizas altas explicadas por acumulación de Na⁺/Cl⁻. Diagnóstico salino confirmado.';
+    else if(ashHigh && !salinStress) ashCoherence='<strong>Atención:</strong> Cenizas altas sin Na⁺/Cl⁻ elevados. Posible contaminación de muestra (polvo, fertilizante foliar) o exceso de otros iones (Ca, SO₄²⁻).';
+    else if(ashLow && defsCount>=2) ashCoherence='<strong>Coherente:</strong> Cenizas bajas corroboran deficiencia mineral total cuantitativa.';
+    else if(ashLow && defsCount<2) ashCoherence='<strong>Revisar:</strong> Cenizas bajas sin deficiencias claras en iones. Verificar método analítico.';
+    else ashCoherence='Cenizas en rango normal. Evaluar desbalances y relaciones iónicas.';
+    ashBlock = `
+    <div class="diag-block info" style="margin-top:1rem;">
+      <h3>🔬 Validación por Cenizas</h3>
+      <p><strong>% Cenizas:</strong> ${ash}%</p>
+      <div class="progress-bar-wrap" style="margin:0.5rem 0;">
+        <div class="progress-bar" style="width:${Math.min(ash/20*100,100)}%;background:${ash<6?'#c17f2a':ash<=12?'#4a8c2e':'#8b1a1a'};"></div>
+      </div>
+      <p>${ashCoherence}</p>
+    </div>`;
+  }
+
+  // ==== TILE STATUS ====
+  function tileClass(el) {
+    const s = statuses[el];
+    if(s==='def') return 't-def';
+    if(s==='opt') return 't-opt';
+    if(s==='high'||s==='tox') return 't-tox';
+    return 't-na';
+  }
+  function tileVal(el) {
+    const ref = refs[currentStage][el];
+    return vals[el]!==null ? vals[el]+' '+ref.unit : '—';
+  }
+
+  const allEls = [...macroElements,...microElements,...ionicElements];
+  const tilesHtml = allEls.map(el=>`
+    <div class="sum-tile ${tileClass(el)}">
+      <div class="name">${el}</div>
+      <div class="val">${tileVal(el)}</div>
+    </div>`).join('');
+
+  // ==== VISUAL OBS SUMMARY ====
+  const obsLabels = {
+    clorosis_intervenal:'Clorosis intervenal', clorosis_marginal:'Clorosis marginal',
+    necrosis_marginal:'Necrosis marginal', hoja_pequeña:'Hojas pequeñas',
+    hoja_amarilla_basal:'Amarillamiento basal', enrojecimiento_foliar:'Enrojecimiento foliar',
+    quemadura_punta:'Quemaduras en puntas', hoja_grande_oscura:'Hojas grandes/oscuras',
+    palo_negro:'Palo negro', vigor_reducido:'Vigor reducido', vigor_excesivo:'Vigor excesivo',
+    entrenudos_cortos:'Entrenudos cortos', necrosis_yemas:'Necrosis en yemas',
+    corrimiento:'Corrimiento (coulure)', millerandage:'Millerandage', baya_pequeña:'Bayas pequeñas',
+    racimo_irregular:'Racimo irregular', suelo_calcareo:'Suelo calcáreo',
+    suelo_acido:'Suelo ácido', riego_salino:'Agua de riego salina',
+    estres_hidrico:'Estrés hídrico', fertilizacion_excesiva:'Fertilización excesiva',
+    aplicacion_foliar:'Aplicación foliar previa'
+  };
+
+  const obsHtml = obs.length>0
+    ? obs.map(o=>`<span style="display:inline-block;background:#f0f0e0;border:1px solid #c8b89a;border-radius:3px;padding:0.25rem 0.6rem;margin:0.2rem;font-size:0.8rem;">${obsLabels[o]||o}</span>`).join('')
+    : '<em style="color:#aaa;font-size:0.82rem;">Ningún síntoma visual registrado</em>';
+
+  // ==== BUILD RATIOS TABLE ====
+  const ratiosHtml = ratios.length>0 ? `
+    <table class="ratio-table">
+      <thead><tr><th>Relación</th><th>Valor</th><th>Rango óptimo</th><th>Estado</th><th>Interpretación</th></tr></thead>
+      <tbody>${ratios.map(r=>`
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.val}</td>
+          <td>${r.opt}</td>
+          <td><span class="badge badge-${r.badge}">${r.badge==='ok'?'✓ OK':r.badge==='warn'?'⚠ Atención':'⚠ Crítico'}</span></td>
+          <td>${r.note}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : '<p style="font-size:0.82rem;color:#888;font-style:italic;">Ingresá más datos para calcular relaciones.</p>';
+
+  // ==== ASSEMBLE OUTPUT ====
+  document.getElementById('diagnosis-output').innerHTML = `
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+          <div style="font-family:'Source Code Pro',monospace;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:#999;margin-bottom:0.5rem;">
+            ${sample} · Estadio: ${stage==='floracion'?'Plena Floración':'Envero'} · ${date}
+          </div>
+          <div class="diag-verdict ${verdictClass}">${verdictIcon} ${verdictText}</div>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-top:0.5rem;"><span class="ico">📊</span> Resumen de Parámetros</div>
+      <div class="summary-grid">${tilesHtml}</div>
+      ${ashBlock}
+    </div>
+
+    ${defEls.length>0 ? `
+    <div class="diag-block warn">
+      <h3>⬇ Elementos Deficientes</h3>
+      <ul>${defEls.map(e=>{
+        const ref=refs[stage][e];
+        return `<li><strong>${e}</strong>: ${vals[e]} ${ref.unit} &nbsp;(óptimo: ${ref.optLow}–${ref.optHigh} ${ref.unit})</li>`;
+      }).join('')}</ul>
+    </div>` : ''}
+
+    ${toxEls.length>0 ? `
+    <div class="diag-block danger">
+      <h3>⬆ Elementos Altos / en Exceso</h3>
+      <ul>${toxEls.map(e=>{
+        const ref=refs[stage][e];
+        return `<li><strong>${e}</strong>: ${vals[e]} ${ref.unit} &nbsp;(referencia tóxico: &gt;${ref.tox} ${ref.unit})</li>`;
+      }).join('')}</ul>
+    </div>` : ''}
+
+    <div class="card" style="margin-top:1.5rem;">
+      <div class="card-title"><span class="ico">⚖️</span> Relaciones e Interacciones Críticas</div>
+      ${ratiosHtml}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ico">👁️</span> Síntomas Visuales Registrados</div>
+      <div>${obsHtml}</div>
+    </div>
+
+    <div class="diag-block ${salinStress?'danger':defsCount>0?'warn':''}">
+      <h3>📋 Recomendaciones de Manejo</h3>
+      ${recs.map(r=>`<div class="rec-item"><span class="rec-icon">${r.ico}</span><span>${r.txt}</span></div>`).join('')}
+    </div>
+
+    <div class="diag-block info" style="font-size:0.8rem;line-height:1.7;">
+      <h3>📚 Base Metodológica</h3>
+      <p>Valores de referencia: Christensen (UC Cooperative Extension, 2000) · CSIRO / Robinson (1997) · AWRI (s.f.) · 
+      Interpretación fisiológica de cenizas: Humphries (1956), McClements (2015), Negrão et al. (2017), Liu et al. (2023). 
+      Relaciones iónicas: Bravdo & Hepner (1987), Smart & Robinson (1991).</p>
+    </div>`;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  buildFields();
+  document.getElementById('sample-date').valueAsDate = new Date();
+});
+</script>
+</body>
+</html>
